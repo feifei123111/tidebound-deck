@@ -86,7 +86,7 @@ export function applyEventFx(run, fx) {
       ? ["maelstrom", "starfall_harpoon", "eclipse_blade", "full_moon_tide",
          "aegis_of_pearls", "captains_order", "crown_of_coral", "the_long_dark"]
       : ["undertow", "reef_rend", "storm_lash", "keelbreaker",
-         "flurry_of_gulls", "barnacle_wall", "iron_tide"];
+         "flurry_of_gulls", "barnacle_wall", "iron_tide", "full_sail_ballast"];
     run.deck.push(makeCard(run.rng.pick(pool)));
     notes.push("A new card joins your deck.");
   }

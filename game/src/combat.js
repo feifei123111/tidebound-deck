@@ -16,6 +16,7 @@ export function startCombat(run, kind, row) {
     strength: hasRelic(run, "iron_anchor") ? 1 : 0, dexterity: 0,
     weak: 0, soak: 0, powers: {}, turn: 0,
     retainBlock: false, firstCardFree: hasRelic(run, "gull_feather"),
+    cardsThisTurn: 0,
     selectedUid: null, over: false, won: false,
     log: kind === "boss"
       ? "The Sunken Astronomer looks up from his charts. “You are late, keeper.”"
@@ -49,6 +50,7 @@ export function drawCards(run, count) {
 export function beginPlayerTurn(run, first = false) {
   const c = run.combat;
   c.turn += 1;
+  c.cardsThisTurn = 0;
   run.stats.turns += 1;
   if (!c.retainBlock) c.block = 0;
   c.retainBlock = false;
@@ -64,6 +66,30 @@ export function beginPlayerTurn(run, first = false) {
   let draw = 5 + (c.powers.drawPerTurn || 0);
   if (first && hasRelic(run, "brass_compass")) draw += 1;
   drawCards(run, draw);
+}
+
+// Total attack damage the living enemies will deal when the turn ends,
+// folded through the same modifiers enemyActs applies: an enemy's Weak
+// trims each hit, the keeper's Soak (which ticks down as the turn ends,
+// so a single stack expires first) swells each hit, and an enemy whose
+// Brine will finish it never gets to swing at all.
+export function incomingDamage(run) {
+  const c = run.combat;
+  if (!c || c.over) return 0;
+  let soakStacks = Math.max(0, c.soak - 1);
+  let total = 0;
+  for (const enemy of c.enemies) {
+    if (enemy.hp <= 0 || enemy.brine >= enemy.hp) continue;
+    const move = enemy.intent;
+    if (!move) continue;
+    if (move.kind === "hex" && move.soak) { soakStacks += move.soak; continue; }
+    if (move.kind !== "attack") continue;
+    let per = move.dmg + enemy.strength;
+    if (enemy.weak > 0) per = Math.floor(per * 0.75);
+    if (soakStacks > 0) per = Math.floor(per * 1.5);
+    total += per * (move.hits || 1);
+  }
+  return total;
 }
 
 export function effectiveCost(run, card) {
@@ -139,6 +165,17 @@ export function playCard(run, uid, targetIdx = null) {
     const gained = fx.block + c.dexterity;
     c.block += gained;
     events.push({ type: "block", anchor: "hero", text: `🛡️ ${gained}` });
+  }
+  if (fx.blockPerHand) {
+    // The played card has already left the hand, so this counts the rest.
+    const gained = fx.blockPerHand * c.hand.length + c.dexterity;
+    c.block += gained;
+    events.push({ type: "block", anchor: "hero", text: `🛡️ ${gained}` });
+  }
+  c.cardsThisTurn += 1;
+  if (hasRelic(run, "clockwork_orrery") && c.cardsThisTurn % 3 === 0) {
+    c.energy += 1;
+    events.push({ type: "heal", anchor: "hero", text: "🪐 +1 Energy" });
   }
   if (fx.strength) c.strength += fx.strength;
   if (fx.dex) c.dexterity += fx.dex;

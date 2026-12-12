@@ -4,7 +4,7 @@ import { SPRITES } from "./sprites.js";
 import { ROOM_ICONS, ROOM_NAMES, openNodes } from "./mapgen.js";
 import { RELICS, POTIONS } from "./relics.js";
 import { intentLabel, intentIsAttack } from "./enemies.js";
-import { effectiveCost } from "./combat.js";
+import { effectiveCost, incomingDamage } from "./combat.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
@@ -128,6 +128,12 @@ export function combatHtml(run) {
       style: `transform: rotate(${rot}deg) translateY(${lift}px); z-index:${i + 1}`,
     });
   }).join("");
+  const incoming = incomingDamage(run);
+  const warning = incoming > c.block
+    ? `<div id="incoming" class="danger">⚠️ Incoming <b>${incoming}</b> — your Block covers ${c.block}, so <b>${incoming - c.block}</b> gets through</div>`
+    : incoming > 0
+      ? `<div id="incoming" class="covered">🛡️ Incoming <b>${incoming}</b> — fully covered by your Block</div>`
+      : "";
   const potions = run.potions.map((id, i) =>
     `<div class="potion" data-action="use-potion" data-idx="${i}" title="${esc(POTIONS[id].name)}: ${esc(POTIONS[id].text)}">${POTIONS[id].art}</div>`).join("");
   return `<div id="combat">
@@ -141,7 +147,7 @@ export function combatHtml(run) {
       </div>
       <div id="foes">${foes}</div>
     </div>
-    <div id="log">${esc(c.log)}${aiming ? " <b>Choose a target.</b>" : ""}</div>
+    <div id="log">${esc(c.log)}${aiming ? " <b>Choose a target.</b>" : ""}${warning}</div>
     <div id="handzone">
       <div id="energy"><div><div class="n">${c.energy}/${c.maxEnergy}</div><div class="lbl">ENERGY</div></div></div>
       <div class="pile" id="drawpile" data-action="view-pile" data-pile="drawPile" title="Draw pile">

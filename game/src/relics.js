@@ -12,6 +12,7 @@ export const RELICS = {
   keeper_lantern: { name: "Keeper's Lantern", art: "🏮", text: "Enemies start each fight with 1 Soak." },
   whalebone_amulet: { name: "Whalebone Amulet", art: "🦴", text: "Max HP +12. Heal 12 now." },
   cartographer_pen: { name: "Cartographer's Pen", art: "🖋️", text: "Card rewards offer 4 choices instead of 3." },
+  clockwork_orrery: { name: "Clockwork Orrery", art: "🪐", text: "Every 3rd card you play in a turn, gain 1 Energy." },
 };
 
 export const POTIONS = {

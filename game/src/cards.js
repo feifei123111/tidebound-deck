@@ -57,6 +57,9 @@ export const CARDS = {
     fx: { block: 6, strength: 1 }, up: { block: 9 }, text: "Gain {block} Block and {strength} Strength." },
   drown_their_lanterns: { name: "Drown Their Lanterns", kind: "skill", rarity: "uncommon", cost: 1, art: "🕯️", target: "all",
     fx: { weak: 2, soak: 1 }, up: { weak: 3 }, text: "Apply {weak} Weak and {soak} Soak to ALL enemies." },
+  full_sail_ballast: { name: "Full-Sail Ballast", kind: "skill", rarity: "uncommon", cost: 1, art: "⛵", target: "self",
+    fx: { blockPerHand: 2 }, up: { blockPerHand: 3 },
+    text: "Gain {blockPerHand} Block for each other card in your hand." },
   // ---- powers ----
   lighthouse_heart: { name: "Lighthouse Heart", kind: "power", rarity: "uncommon", cost: 2, art: "💡", target: "self",
     fx: { power: "blockPerTurn", amount: 4 }, up: { amount: 6 }, text: "At the start of your turn, gain {amount} Block." },
